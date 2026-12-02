@@ -22,6 +22,8 @@ public class CameraController : MonoBehaviour
 
         Vector3 lookTarget = transform.position + lookDirection;
 
+        transform.DOKill();
+
         transform.DOLookAt(lookTarget, moveDuration).SetEase(Ease.InOutSine);
         transform.DOMove(target + offset, moveDuration).SetEase(Ease.InOutSine);
     }

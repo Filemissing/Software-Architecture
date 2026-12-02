@@ -56,7 +56,7 @@ public class DungeonGenerator : MonoBehaviour
     [Header("Decorations")]
     public int maxDecorationsPerRoom;
     public GameObject[] decorationObjects;
-    List<Vector3> spawnedDecorationPositions = new();
+    HashSet<Vector3> spawnedDecorationPositions = new(); // HashSet: checked once per tile in CreateNavigationGraph
 
     [HorizontalLine]
     [Header("Navigation")]
@@ -290,7 +290,7 @@ public class DungeonGenerator : MonoBehaviour
         orderedRooms = orderedRooms.OrderBy(x => x.width * x.height).ToList();
 
         int indexToRemove = 0;
-        for (int i = 0; i < AmountToRemove - 1; i++)
+        for (int i = 0; i < AmountToRemove; i++)
         {
             if (indexToRemove >= orderedRooms.Count) break;
 
@@ -503,6 +503,7 @@ public class DungeonGenerator : MonoBehaviour
             }
 
             int decorationAmount = rng.NextInt(1, maxDecorationsPerRoom);
+            decorationAmount = Mathf.Clamp(decorationAmount, 1, possiblePositions.Count); // make sure we don't try to spawn more decorations than possible
 
             for (int i = 0; i < decorationAmount; i++)
             {
@@ -633,7 +634,7 @@ public class DungeonGenerator : MonoBehaviour
             }
         }
 
-        Vector3[] positions = navigationGraph.GetNodes().ToArray();
+        HashSet<Vector3> positions = new(navigationGraph.GetNodes()); // HashSet so the neighbour checks below are O(1) instead of scanning every node
 
         // connect all neighbours
         foreach (Vector3 position in positions)

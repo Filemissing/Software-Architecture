@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
-using UnityEngine.AI;
 
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
@@ -18,9 +16,13 @@ public class PlayerController : MonoBehaviour
 
     [HideInInspector] public Vector3 moveDir;
 
-    public void Enable()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+    }
+
+    public void Enable()
+    {
         Vector2 pos = DungeonGenerator.instance.graph.GetNodes()[0].center;
         transform.position = new Vector3(pos.x, .4f, pos.y);
         targetPosition = transform.position;
@@ -29,6 +31,8 @@ public class PlayerController : MonoBehaviour
     }
     public void Disable()
     {
+        if (!enabled) return;
+
         transform.position = Vector3.zero;
         targetPosition = Vector3.zero;
         currentPath = null;
@@ -60,7 +64,7 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            rb.MovePosition(transform.position + moveDir * speed);
+            rb.MovePosition(transform.position + moveDir * speed * Time.fixedDeltaTime);
         }
 
         if (currentStep < currentPath.Length - 1)
@@ -75,15 +79,15 @@ public class PlayerController : MonoBehaviour
 
     Vector3[] FindShortestPath(Vector3 target)
     {
-        Vector3 adjustedTarget = Vector3.ProjectOnPlane(Vector3Int.RoundToInt(target), Vector3.up) + new Vector3(.5f, 0, .5f); // adjust position for grid
+        Vector3 adjustedTarget = Vector3.ProjectOnPlane(Vector3Int.FloorToInt(target), Vector3.up) + new Vector3(.5f, 0, .5f); // adjust position for grid
 
         // key - position, values - distance from start(g), Heuristic distance(h), f = g + h, previous position
+        // every position that is in open or closed has an entry here, so it doubles as the "already seen" check
         Dictionary<Vector3, (int, int, int, Vector3)> storedData = new();
 
-        List<Vector3> open = new();
-        List<Vector3> closed = new();
+        MinHeap<Vector3> open = new(); // ordered by f, gives the lowest f in O(log n)
 
-        Vector3 startPos = Vector3.ProjectOnPlane(Vector3Int.RoundToInt(transform.position), Vector3.up) + new Vector3(.5f, 0, .5f);
+        Vector3 startPos = Vector3.ProjectOnPlane(Vector3Int.FloorToInt(transform.position), Vector3.up) + new Vector3(.5f, 0, .5f);
 
         Vector3 current = startPos;
 
@@ -97,25 +101,16 @@ public class PlayerController : MonoBehaviour
         {
             foreach(Vector3 pos in DungeonGenerator.instance.navigationGraph.GetNeighbors(current))
             {
-                if(!open.Contains(pos) && !closed.Contains(pos))
+                if (!storedData.ContainsKey(pos)) // not in open or closed yet
                 {
-                    open.Add(pos);
                     g = storedData[current].Item1 + Mathf.RoundToInt(Mathf.Abs(pos.x - current.x) + Mathf.Abs(pos.z - current.z));
                     h = Mathf.RoundToInt(Mathf.Abs(adjustedTarget.x - pos.x) + Mathf.Abs(adjustedTarget.z - pos.z));
                     f = g + h;
 
-                    if (storedData.ContainsKey(pos) && storedData[pos].Item3 > f)
-                    {
-                        (int, int, int, Vector3) oldData = storedData[pos];
-                        storedData[pos] = new(oldData.Item1, oldData.Item2, f, current);
-                    }
-                    else if (!storedData.ContainsKey(pos))
-                    {
-                        storedData.Add(pos, (g, h, f, current));
-                    }
+                    storedData.Add(pos, (g, h, f, current));
+                    open.Push(pos, f);
                 }
             }
-            closed.Add(current);
 
             if (open.Count == 0)
             {
@@ -124,19 +119,7 @@ public class PlayerController : MonoBehaviour
             }
 
             // get the node with lowest f value
-            Vector3 best = open[0];
-            int bestF = storedData[best].Item3;
-            foreach (var v in open)
-            {
-                int F = storedData[v].Item3;
-                if (F < bestF)
-                {
-                    best = v;
-                    bestF = F;
-                }
-            }
-            open.Remove(best);
-            current = best;
+            current = open.Pop();
         }
 
         List<Vector3> path = new();

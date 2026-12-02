@@ -5,11 +5,12 @@ using UnityEngine.EventSystems;
 [CreateAssetMenu]
 public class MovementCard : Card
 {
-    public int exitNumber;
+    public RoomManager targetRoom;
     public GameObject exitOutline;
 
     public override bool Play()
     {
+        int exitNumber = GameManager.instance.currentRoom.neighbours.IndexOf(targetRoom);
         Vector2 center = GameManager.instance.currentRoom.neighbours[exitNumber].rect.center;
         Vector3 target = new Vector3(center.x, 0, center.y);
         GameManager.instance.player.Move(target);
@@ -36,12 +37,13 @@ public class MovementCard : Card
         exitOutline.SetActive(false);
     }
 
-    public static MovementCard Create(int exitNumber, GameObject exitOutline)
+    public static MovementCard Create(RoomManager targetRoom, GameObject exitOutline)
     {
         MovementCard card = Instantiate(Cards.instance.movementCard);
-        card.exitNumber = exitNumber;
+        card.targetRoom = targetRoom;
         card.exitOutline = exitOutline;
         card.title = "Move";
+        int exitNumber = GameManager.instance.currentRoom.neighbours.IndexOf(targetRoom);
         card.description = "exit " + (exitNumber + 1);
         return card;
     }

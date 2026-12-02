@@ -682,7 +682,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6dc5bde386077f45b74492d610bd34c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  speed: 0.1
+  speed: 5
   walkableMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1103,6 +1103,10 @@ PrefabInstance:
     - target: {fileID: 6071453518417570245, guid: 57e8487d0df14f74e90f7e04aa1247de, type: 3}
       propertyPath: m_Name
       value: Dungeon Generator
+      objectReference: {fileID: 0}
+    - target: {fileID: 6088461692979726829, guid: 57e8487d0df14f74e90f7e04aa1247de, type: 3}
+      propertyPath: OnGenerationDone.m_PersistentCalls.m_Calls.Array.size
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6088461692979726829, guid: 57e8487d0df14f74e90f7e04aa1247de, type: 3}
       propertyPath: OnGenerationDone.m_PersistentCalls.m_Calls.Array.data[0].m_Target

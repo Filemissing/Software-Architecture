@@ -51,7 +51,7 @@ public class RoomManager : MonoBehaviour
             Cardbar.instance.Clear();
             for (int i = 0; i < doors.Count; i++)
             {
-                MovementCard cardInstance = MovementCard.Create(i, doors[i].transform.GetChild(0).gameObject);
+                MovementCard cardInstance = MovementCard.Create(neighbours[i], doors[i].transform.GetChild(0).gameObject);
                 CardPresenter card = CardPresenter.Create(cardInstance);
                 Cardbar.instance.AddCard(card);
             }

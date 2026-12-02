@@ -4,16 +4,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// where namespace?
-
 public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    static float ACTIVATION_HEIGHT_PERCENTAGE = .3f; // Should be all caps due to being a constant
+    static float ACTIVATION_HEIGHT_PERCENTAGE = .3f;
 
     public Card card;
 
     [Header("References")]
-    public Image background; // Don't have to be public
+    public Image background;
     public Image descriptionBackground;
     public Image titleBackground;
 

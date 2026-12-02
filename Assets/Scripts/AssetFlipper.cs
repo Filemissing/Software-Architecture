@@ -45,6 +45,7 @@ public class AssetFlipper : MonoBehaviour
         {
             transform.DOKill();
             transform.DORotate(originalRotation, 1).SetEase(Ease.OutBack);
+            CancelInvoke("DisableMeshRenderer");
             meshRenderer.enabled = true;
         }
     }
