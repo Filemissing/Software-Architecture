@@ -7,7 +7,6 @@ using System;
 using System.Linq;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
-using Unity.AI.Navigation;
 using Unity.VisualScripting;
 
 public class DungeonGenerator : MonoBehaviour
@@ -542,7 +541,7 @@ public class DungeonGenerator : MonoBehaviour
                 if (!globalFloorMap.ContainsKey(position)) // instantiate only non-duplicate floors
                     globalFloorMap.Add(position, Instantiate(floorPrefab, new Vector3(position.x, 0, position.y), Quaternion.identity, kvp.Key.floorParent));
 
-                roomManager.assetFlippers.Add(globalFloorMap[position].GetComponent<AssetFlipper>()); // add reference to roomManager
+                roomManager.assetFlippers.AddRange(globalFloorMap[position].GetComponentsInChildren<AssetFlipper>()); // add reference to roomManager
 
                 if(doAnimation) yield return new WaitForSeconds(waitTime);
             }
@@ -572,7 +571,7 @@ public class DungeonGenerator : MonoBehaviour
                 }
 
                 GameObject wall = Instantiate(wallPrefabs[index], new Vector3(position.x + .5f, 0, position.y + .5f), Quaternion.identity, roomManager.wallParent);
-                roomManager.assetFlippers.Add(wall.GetComponent<AssetFlipper>());
+                roomManager.assetFlippers.AddRange(wall.GetComponentsInChildren<AssetFlipper>());
 
                 if (doAnimation) yield return new WaitForSeconds(waitTime);
             }
