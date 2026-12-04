@@ -1,4 +1,3 @@
-using DG.Tweening;
 using UnityEngine;
 
 public class CameraController : MonoBehaviour
@@ -10,22 +9,26 @@ public class CameraController : MonoBehaviour
     [SerializeField] AnimationCurve XcursorInfluenceFalloff;
     [SerializeField] AnimationCurve YcursorInfluenceFalloff;
 
-    private void Update()
+    Vector3 velocity; // used by SmoothDamp
+
+    private void LateUpdate()
     {
-        if (target == null) return;
+        // base the rotation on where the camera is going (target + offset), not where it currently is.
+        // Using the current position made the camera turn around while it lagged behind a target in the -z direction.
+        Quaternion baseRotation = Quaternion.LookRotation(-offset);
 
         Vector2 cursorUV = Input.mousePosition / new Vector2(Screen.width, Screen.height);
 
-        Vector3 lookDirection = target - transform.position;
-        lookDirection += transform.right * XcursorInfluenceFalloff.Evaluate(cursorUV.x);
-        lookDirection += transform.up * YcursorInfluenceFalloff.Evaluate(cursorUV.y);
+        Vector3 lookDirection = -offset;
+        lookDirection += baseRotation * Vector3.right * XcursorInfluenceFalloff.Evaluate(cursorUV.x);
+        lookDirection += baseRotation * Vector3.up * YcursorInfluenceFalloff.Evaluate(cursorUV.y);
 
-        Vector3 lookTarget = transform.position + lookDirection;
+        Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
 
-        transform.DOKill();
-
-        transform.DOLookAt(lookTarget, moveDuration).SetEase(Ease.InOutSine);
-        transform.DOMove(target + offset, moveDuration).SetEase(Ease.InOutSine);
+        // frame-rate independent smoothing
+        float smoothTime = Mathf.Max(moveDuration, 0.0001f);
+        transform.position = Vector3.SmoothDamp(transform.position, target + offset, ref velocity, smoothTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 1 - Mathf.Exp(-Time.deltaTime / smoothTime));
     }
 
     public void SetTarget(Vector3 position) => target = position;
