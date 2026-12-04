@@ -1,10 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Health bar, block and (for enemies) intent for one combatant. Lives on a screen space overlay canvas
-/// and follows the combatant: the bar under its feet, the intent above its head. Removes itself when the combatant is gone.
-/// </summary>
 public class CombatantBar : MonoBehaviour
 {
     [Header("References")]
@@ -33,7 +29,7 @@ public class CombatantBar : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (combatant == null) // destroyed (enemy died)
+        if (combatant == null)
         {
             Destroy(gameObject);
             return;

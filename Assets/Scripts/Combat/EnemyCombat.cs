@@ -4,7 +4,6 @@ public class EnemyCombat : Combatant
 {
     [SerializeField] EnemyData data;
 
-    /// <summary> The action this enemy will take on its next turn, chosen at the start of the player's turn so it can be shown as an intent. </summary>
     public EnemyAction NextAction { get; private set; }
     int actionIndex;
 
@@ -15,7 +14,7 @@ public class EnemyCombat : Combatant
         health = maxHealth;
         actionIndex = 0;
 
-        // visuals: use the enemy's sprite and fit the collider (used for targeting) around it
+        // use the enemy's sprite and fit the targeting collider around it
         SpriteRenderer spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (spriteRenderer != null && data.sprite != null) spriteRenderer.sprite = data.sprite;
 
@@ -28,7 +27,6 @@ public class EnemyCombat : Combatant
         }
     }
 
-    /// <summary> Picks the next action. For now enemies cycle through their actions in order, so patterns can be designed in the asset. </summary>
     public void ChooseNextAction()
     {
         if (data.actions == null || data.actions.Length == 0)
@@ -43,7 +41,7 @@ public class EnemyCombat : Combatant
 
     public void TakeTurn(CombatState state)
     {
-        ResetBlock(); // like Slay the Spire, block lasts until the start of the owner's next turn
+        ResetBlock();
 
         if (NextAction != null) NextAction.Execute(this, state);
     }

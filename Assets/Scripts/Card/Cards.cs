@@ -21,6 +21,5 @@ public class Cards : MonoBehaviour
     public CardPresenter baseCardPrefab;
 
     [Header("Exploration")]
-    [Tooltip("Layers the Investigate card can target (decorations)")]
     public LayerMask investigateMask;
 }

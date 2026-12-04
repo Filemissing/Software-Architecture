@@ -8,7 +8,7 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 {
     static float ACTIVATION_HEIGHT_PERCENTAGE = .3f;
 
-    [System.NonSerialized] public Card card; // plain class, set by Create
+    [System.NonSerialized] public Card card;
 
     [Header("References")]
     public Image background;
@@ -19,7 +19,6 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public TMP_Text title;
     public TMP_Text description;
-    [Tooltip("Optional, only shown for combat cards")]
     public TMP_Text cost;
 
     private void Start()
@@ -29,7 +28,6 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     void UpdateVisuals()
     {
-        // frames come from the prefab, art is found by the card's naming convention (keeps the prefab's art if there is none)
         Sprite cardArt = Resources.Load<Sprite>(card.ArtPath);
         if (cardArt != null) art.sprite = cardArt;
 
@@ -46,7 +44,7 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     // dragging logic
     bool isDragging = false;
     Transform oldParent;
-    // the UI input module sends separate drag events per mouse button, so only the left button may drag a card
+    // the input module sends drag events per mouse button, only left may drag
     bool IsDragButton(PointerEventData eventData) => eventData.button == PointerEventData.InputButton.Left;
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -55,7 +53,7 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
         isDragging = true;
         oldParent = transform.parent;
-        transform.SetParent(transform.root, true); // stay where it is on screen while dragging
+        transform.SetParent(transform.root, true);
 
         Cardbar.instance.RemoveCard(this);
 
@@ -84,14 +82,13 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
         if (eventData.position.y >= Screen.height * ACTIVATION_HEIGHT_PERCENTAGE)
         {
-            // outside of combat (exploration) there is no CombatManager: state is null and there is no target
             CombatManager combat = CombatManager.instance;
             CombatState state = combat != null ? combat.State : null;
             CardPlay play = new CardPlay(card, combat != null ? combat.FindTarget(eventData.position) : null);
 
             if (card.Play(state, play))
             {
-                if (combat != null) combat.AfterCardPlayed(play); // removes killed enemies, checks for win/loss
+                if (combat != null) combat.AfterCardPlayed(play);
 
                 Destroy(gameObject);
                 return;
@@ -104,7 +101,6 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     private void OnDestroy()
     {
-        // a card can be played or cleared while its rotate tween from OnBeginDrag is still running
         transform.DOKill();
     }
     public void OnPointerEnter(PointerEventData eventData)

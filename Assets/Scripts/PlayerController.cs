@@ -82,10 +82,9 @@ public class PlayerController : MonoBehaviour
         Vector3 adjustedTarget = Vector3.ProjectOnPlane(Vector3Int.FloorToInt(target), Vector3.up) + new Vector3(.5f, 0, .5f); // adjust position for grid
 
         // key - position, values - distance from start(g), Heuristic distance(h), f = g + h, previous position
-        // every position that is in open or closed has an entry here, so it doubles as the "already seen" check
         Dictionary<Vector3, (int, int, int, Vector3)> storedData = new();
 
-        MinHeap<Vector3> open = new(); // ordered by f, gives the lowest f in O(log n)
+        MinHeap<Vector3> open = new();
 
         Vector3 startPos = Vector3.ProjectOnPlane(Vector3Int.FloorToInt(transform.position), Vector3.up) + new Vector3(.5f, 0, .5f);
 
@@ -101,7 +100,7 @@ public class PlayerController : MonoBehaviour
         {
             foreach(Vector3 pos in DungeonGenerator.instance.navigationGraph.GetNeighbors(current))
             {
-                if (!storedData.ContainsKey(pos)) // not in open or closed yet
+                if (!storedData.ContainsKey(pos))
                 {
                     g = storedData[current].Item1 + Mathf.RoundToInt(Mathf.Abs(pos.x - current.x) + Mathf.Abs(pos.z - current.z));
                     h = Mathf.RoundToInt(Mathf.Abs(adjustedTarget.x - pos.x) + Mathf.Abs(adjustedTarget.z - pos.z));

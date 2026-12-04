@@ -5,7 +5,6 @@ public class InvestigateCard : Card
 {
     readonly LayerMask layerMask;
 
-    /// <param name="layerMask"> The layers investigatable objects (decorations) are on. </param>
     public InvestigateCard(LayerMask layerMask)
     {
         this.layerMask = layerMask;

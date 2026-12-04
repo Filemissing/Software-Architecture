@@ -7,10 +7,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// One-off setup for the CombatTest scene: Tools > Combat > Set Up Combat Test Scene.
-/// Safe to run again, it only creates what is missing. Everything it makes can be edited by hand afterwards.
-/// </summary>
 public static class CombatTestSetup
 {
     const string ScenePath = "Assets/Scenes/CombatTest.unity";
@@ -28,7 +24,6 @@ public static class CombatTestSetup
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         EnsureFolder(CombatPrefabFolder);
 
-        // starter deck, cards are plain classes so the deck stores their class names
         SetStarterDeck(nameof(Strike), nameof(Defend));
 
         AddCostLabelToCardPrefab();
@@ -77,7 +72,6 @@ public static class CombatTestSetup
         PrefabUtility.SaveAsPrefabAsset(root, InventoryPrefabPath);
         PrefabUtility.UnloadPrefabContents(root);
 
-        // make sure the scene's Inventory uses the prefab's deck
         Inventory sceneInventory = Object.FindFirstObjectByType<Inventory>();
         if (sceneInventory != null && PrefabUtility.IsPartOfPrefabInstance(sceneInventory))
             PrefabUtility.RevertObjectOverride(sceneInventory, InteractionMode.AutomatedAction);
@@ -90,7 +84,6 @@ public static class CombatTestSetup
 
         if (presenter.cost == null)
         {
-            // dark circle-ish badge in the top left corner with the cost on it
             Image badge = CreateImage(root.transform, "Cost Badge", new Color(0.1f, 0.1f, 0.15f, 0.95f));
             SetRect(badge.rectTransform, new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(15, -15), new Vector2(64, 64));
 
@@ -106,7 +99,6 @@ public static class CombatTestSetup
     }
 
     // combatants
-    /// <summary> Turns the Enemy object in the scene into a prefab (with a collider for targeting) and leaves a spawn point in its place. </summary>
     static EnemyCombat CreateEnemyPrefab(out Transform spawnPoint)
     {
         GameObject existingSpawnPoint = GameObject.Find("Enemy Spawn Point");
@@ -151,7 +143,6 @@ public static class CombatTestSetup
 
         GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem));
 
-        // the project uses the Input System, fall back to the old module if it isn't there
         System.Type inputModule = System.Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
         if (inputModule != null) eventSystem.AddComponent(inputModule);
         else eventSystem.AddComponent<StandaloneInputModule>();
@@ -222,7 +213,6 @@ public static class CombatTestSetup
 
         Transform parent = canvasObject.transform;
 
-        // left: energy and draw pile, right: discard and exhaust pile with end turn above, top: turn
         TMP_Text energy = CreateHUDText(parent, "Energy", new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 110), 36, TextAlignmentOptions.BottomLeft);
         energy.color = new Color(1f, 0.8f, 0.3f);
         TMP_Text draw = CreateHUDText(parent, "Draw Pile", new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 40), 30, TextAlignmentOptions.BottomLeft);
@@ -232,7 +222,7 @@ public static class CombatTestSetup
         TMP_Text turn = CreateHUDText(parent, "Turn", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -30), 40, TextAlignmentOptions.Top);
 
         Image buttonImage = CreateImage(parent, "End Turn Button", new Color(0.25f, 0.35f, 0.6f));
-        buttonImage.raycastTarget = true; // the button needs it to be clicked
+        buttonImage.raycastTarget = true;
         SetRect(buttonImage.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 140), new Vector2(220, 70));
         Button button = buttonImage.gameObject.AddComponent<Button>();
         TMP_Text buttonText = CreateText(buttonImage.transform, "Text", "End Turn", 32, TextAlignmentOptions.Center);

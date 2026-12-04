@@ -44,7 +44,7 @@ public class Cardbar : MonoBehaviour
     {
         if (cards.Contains(card)) return;
         cards.Add(card);
-        card.transform.SetParent(transform, false); // keep the card's own scale, its position is set right below
+        card.transform.SetParent(transform, false);
         card.transform.localPosition = pivotPosition;
     }
     public void RemoveCard(CardPresenter card, bool delete = false)

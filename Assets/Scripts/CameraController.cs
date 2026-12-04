@@ -9,12 +9,11 @@ public class CameraController : MonoBehaviour
     [SerializeField] AnimationCurve XcursorInfluenceFalloff;
     [SerializeField] AnimationCurve YcursorInfluenceFalloff;
 
-    Vector3 velocity; // used by SmoothDamp
+    Vector3 velocity;
 
     private void LateUpdate()
     {
-        // base the rotation on where the camera is going (target + offset), not where it currently is.
-        // Using the current position made the camera turn around while it lagged behind a target in the -z direction.
+        // rotate towards the destination, not the current position, so lagging behind never flips the camera
         Quaternion baseRotation = Quaternion.LookRotation(-offset);
 
         Vector2 cursorUV = Input.mousePosition / new Vector2(Screen.width, Screen.height);
@@ -25,7 +24,6 @@ public class CameraController : MonoBehaviour
 
         Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
 
-        // frame-rate independent smoothing
         float smoothTime = Mathf.Max(moveDuration, 0.0001f);
         transform.position = Vector3.SmoothDamp(transform.position, target + offset, ref velocity, smoothTime);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 1 - Mathf.Exp(-Time.deltaTime / smoothTime));

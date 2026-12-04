@@ -2,10 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Minimal combat UI: energy, pile sizes, turn and an End Turn button, plus a CombatantBar for every combatant.
-/// It only reads CombatManager.State, nothing in the combat depends on it.
-/// </summary>
 public class CombatHUD : MonoBehaviour
 {
     [Header("Prefabs")]
@@ -26,7 +22,7 @@ public class CombatHUD : MonoBehaviour
         endTurnButton.onClick.AddListener(combat.EndTurn);
         combat.onCombatStarted.AddListener(CreateBars);
 
-        if (combat.State != null) CreateBars(); // combat already started before this Start ran
+        if (combat.State != null) CreateBars();
     }
 
     void CreateBars()

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 
-/// <summary> Binary min-heap: Push and Pop are O(log n), the item with the lowest priority comes out first. </summary>
 public class MinHeap<T>
 {
     readonly List<(int priority, T item)> items = new();
@@ -11,7 +10,6 @@ public class MinHeap<T>
     {
         items.Add((priority, item));
 
-        // move the new item up until its parent is smaller
         int i = items.Count - 1;
         while (i > 0)
         {
@@ -26,7 +24,6 @@ public class MinHeap<T>
     {
         T top = items[0].item;
 
-        // move the last item to the top and sift it down
         int last = items.Count - 1;
         items[0] = items[last];
         items.RemoveAt(last);

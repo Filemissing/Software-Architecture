@@ -6,7 +6,6 @@ public abstract class Combatant : MonoBehaviour
     public int maxHealth;
     public int health;
 
-    [Tooltip("Absorbs damage before health, removed at the start of this combatant's turn (like Slay the Spire)")]
     public int block;
 
     public virtual void TakeDamage(int damage)
@@ -29,10 +28,6 @@ public abstract class Combatant : MonoBehaviour
 
     public bool IsDead => health <= 0;
 
-    /// <summary>
-    /// Called by CombatManager once it has noticed this combatant is dead (after the card or action that killed it has finished),
-    /// so effects that loop over the enemies never have the list change underneath them.
-    /// </summary>
     public virtual void Die()
     {
 
