@@ -68,7 +68,7 @@ public class RoomManager : MonoBehaviour
         }
         else if (roomEnter.from == this)
         {
-            HideAssets(roomEnter.to);
+            //HideAssets(roomEnter.to);
         }
     }
 
