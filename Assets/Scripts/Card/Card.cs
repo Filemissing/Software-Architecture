@@ -5,7 +5,7 @@ public abstract class Card
 {
     public abstract string Title { get; }
 
-    public virtual string Description => "";
+    public virtual string GetDescription(CardPreviewContext context) => "";
 
     // art sprite at Assets/Resources/CardArt/<ClassName>.png
     public virtual string ArtPath => $"CardArt/{GetType().Name}";

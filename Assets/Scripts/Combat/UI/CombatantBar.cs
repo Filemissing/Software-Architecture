@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ public class CombatantBar : MonoBehaviour
     [SerializeField] GameObject blockRoot;
     [SerializeField] TMP_Text blockText;
     [SerializeField] TMP_Text intentText;
+    [SerializeField] TMP_Text powersText;
 
     [Header("Layout (pixels)")]
     [SerializeField] Vector2 barOffset = new Vector2(0, -25);
@@ -49,7 +51,10 @@ public class CombatantBar : MonoBehaviour
         blockText.text = combatant.block.ToString();
 
         if (intentText != null && combatant is EnemyCombat enemy)
-            intentText.text = enemy.NextAction != null ? enemy.NextAction.Describe() : "";
+            intentText.text = enemy.DescribeIntent(CombatManager.instance.State);
+
+        if (powersText != null)
+            powersText.text = string.Join("  ", combatant.Powers.Select(power => power.StackType == PowerStackType.Counter ? $"{power.Title} {power.Amount}" : power.Title));
 
         // follow the combatant
         Camera cam = Camera.main;

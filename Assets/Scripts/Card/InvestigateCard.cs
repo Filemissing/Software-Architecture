@@ -11,7 +11,7 @@ public class InvestigateCard : Card
     }
 
     public override string Title => "Investigate";
-    public override string Description => "Search a crate for treasure";
+    public override string GetDescription(CardPreviewContext context) => "Search a crate for treasure";
 
     public override bool Play(CombatState state, CardPlay play)
     {

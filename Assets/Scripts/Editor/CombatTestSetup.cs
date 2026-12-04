@@ -151,7 +151,11 @@ public static class CombatTestSetup
     static CombatantBar CreateCombatantBarPrefab()
     {
         CombatantBar existing = AssetDatabase.LoadAssetAtPath<CombatantBar>(BarPrefabPath);
-        if (existing != null) return existing;
+        if (existing != null)
+        {
+            AddPowersTextToBarPrefab();
+            return AssetDatabase.LoadAssetAtPath<CombatantBar>(BarPrefabPath);
+        }
 
         GameObject root = new GameObject("Combatant Bar", typeof(RectTransform));
         RectTransform rootRect = (RectTransform)root.transform;
@@ -186,12 +190,37 @@ public static class CombatTestSetup
         barObject.FindProperty("blockRoot").objectReferenceValue = blockBadge.gameObject;
         barObject.FindProperty("blockText").objectReferenceValue = blockText;
         barObject.FindProperty("intentText").objectReferenceValue = intent;
+        barObject.FindProperty("powersText").objectReferenceValue = CreatePowersText(root.transform);
         barObject.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, BarPrefabPath);
         Object.DestroyImmediate(root);
 
         return prefab.GetComponent<CombatantBar>();
+    }
+
+    static void AddPowersTextToBarPrefab()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(BarPrefabPath);
+        SerializedObject barObject = new SerializedObject(root.GetComponent<CombatantBar>());
+        SerializedProperty powersText = barObject.FindProperty("powersText");
+
+        if (powersText.objectReferenceValue == null)
+        {
+            powersText.objectReferenceValue = CreatePowersText(root.transform);
+            barObject.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, BarPrefabPath);
+        }
+
+        PrefabUtility.UnloadPrefabContents(root);
+    }
+
+    static TMP_Text CreatePowersText(Transform parent)
+    {
+        TMP_Text powers = CreateText(parent, "Powers", "", 16, TextAlignmentOptions.Top);
+        SetRect(powers.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(260, 24));
+        powers.color = new Color(0.85f, 0.85f, 1f);
+        return powers;
     }
 
     static void CreateHUD(CombatantBar barPrefab)

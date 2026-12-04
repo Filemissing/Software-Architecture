@@ -55,6 +55,7 @@ public class CombatManager : MonoBehaviour
         State.onCardAddedToHand += ShowCardInHand;
 
         player.ResetBlock();
+        player.ClearPowers();
         LoadEncounter();
 
         // per-combat copies, so changes during combat don't stick to the deck
@@ -63,6 +64,7 @@ public class CombatManager : MonoBehaviour
         CombatState.Shuffle(State.drawPile);
 
         onCombatStarted.Invoke();
+        EventBus<CombatStarted>.Publish(new CombatStarted(State));
 
         StartPlayerTurn();
     }
@@ -72,13 +74,13 @@ public class CombatManager : MonoBehaviour
         State.turn++;
         State.phase = CombatPhase.PlayerTurn;
 
-        player.ResetBlock();
-        State.energy = player.energyPerTurn;
+        player.StartTurn(State);
+        State.energy = player.CalculateEnergyPerTurn();
 
         foreach (EnemyCombat enemy in State.enemies)
             enemy.ChooseNextAction();
 
-        State.DrawCards(player.cardsPerTurn);
+        State.DrawCards(player.CalculateCardsDrawnPerTurn());
 
         onPlayerTurnStarted.Invoke();
     }
@@ -88,6 +90,10 @@ public class CombatManager : MonoBehaviour
         if (!IsPlayerTurn) return;
 
         DiscardHand();
+        player.EndTurn(State);
+
+        if (CheckCombatEnd()) return;
+
         StartCoroutine(EnemyTurn());
     }
 
@@ -111,6 +117,7 @@ public class CombatManager : MonoBehaviour
 
     public void AfterCardPlayed(CardPlay play)
     {
+        EventBus<CardPlayed>.Publish(new CardPlayed(play));
         CheckCombatEnd();
     }
 
@@ -121,6 +128,8 @@ public class CombatManager : MonoBehaviour
             if (!enemy.IsDead) continue;
 
             State.enemies.Remove(enemy);
+            enemy.ClearPowers();
+            EventBus<CombatantDied>.Publish(new CombatantDied(enemy));
             enemy.Die();
         }
 
@@ -145,6 +154,9 @@ public class CombatManager : MonoBehaviour
 
         State.phase = result;
         DiscardHand();
+
+        foreach (Combatant combatant in State.Combatants) combatant.ClearPowers();
+        EventBus<CombatEnded>.Publish(new CombatEnded(State, result));
 
         if (result == CombatPhase.Won) onCombatWon.Invoke();
         else

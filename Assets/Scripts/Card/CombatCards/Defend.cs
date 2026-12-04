@@ -1,14 +1,14 @@
 public class Defend : CombatCard
 {
-    int block = 5;
+    BlockValue block = new(5);
 
     public Defend() : base(1, CardType.Skill, CardRarity.Basic, TargetType.Self) { }
 
     public override string Title => "Defend";
-    public override string Description => $"Gain {block} block.";
+    public override string GetDescription(CardPreviewContext context) => $"Gain {block.Format(context)} block";
 
     protected override void OnPlay(CombatState state, CardPlay play)
     {
-        play.target.GainBlock(block);
+        block.Gain(state);
     }
 }

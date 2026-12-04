@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -38,18 +39,26 @@ public abstract class CombatCard : Card
 
     public virtual bool CanPlay(CombatState state, CardPlay play) => true;
 
+    public int GetCost(CombatState state) => state == null ? Cost : Mathf.Max(0, Cost + state.AllPowers.Sum(power => power.ModifyCardCost(this)));
+
     public sealed override bool Play(CombatState state, CardPlay play)
     {
         if (!IsPlayable(state, play)) return false;
 
         play = ResolveTarget(state, play);
 
-        state.energy -= Cost;
+        state.energy -= GetCost(state);
         state.hand.Remove(this);
 
         OnPlay(state, play);
 
-        if (Exhausts) state.exhaustPile.Add(this);
+        if (Type == CardType.Power) return true;
+
+        if (Exhausts)
+        {
+            state.exhaustPile.Add(this);
+            EventBus<CardExhausted>.Publish(new CardExhausted(this));
+        }
         else state.discardPile.Add(this);
 
         return true;
@@ -57,13 +66,20 @@ public abstract class CombatCard : Card
 
     public bool IsPlayable(CombatState state, CardPlay play)
     {
-        if (state == null) return false;
-        if (state.phase != CombatPhase.PlayerTurn) return false;
-        if (!state.hand.Contains(this)) return false;
-        if (state.energy < Cost) return false;
+        if (!IsPlayableIgnoringTarget(state)) return false;
         if (Target == TargetType.Enemy && !(play.target is EnemyCombat enemy && !enemy.IsDead)) return false;
 
         return CanPlay(state, play);
+    }
+
+    public bool IsPlayableIgnoringTarget(CombatState state)
+    {
+        if (state == null) return false;
+        if (state.phase != CombatPhase.PlayerTurn) return false;
+        if (!state.hand.Contains(this)) return false;
+        if (state.energy < GetCost(state)) return false;
+
+        return state.AllPowers.All(power => power.CanPlayCard(this));
     }
 
     CardPlay ResolveTarget(CombatState state, CardPlay play)

@@ -15,7 +15,7 @@ public class MovementCard : Card
     }
 
     public override string Title => "Move";
-    public override string Description => "exit " + (exitNumber + 1);
+    public override string GetDescription(CardPreviewContext context) => "exit " + (exitNumber + 1);
 
     public override bool Play(CombatState state, CardPlay play)
     {

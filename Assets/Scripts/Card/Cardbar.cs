@@ -22,6 +22,17 @@ public class Cardbar : MonoBehaviour
 
     [SerializeField] Vector3 pivotPosition;
     [SerializeField] float angleBetween;
+    [SerializeField] Vector2 targetingOffset;
+
+    public Vector3 TargetingPosition
+    {
+        get
+        {
+            Vector3[] corners = new Vector3[4];
+            ((RectTransform)transform).GetWorldCorners(corners);
+            return (corners[1] + corners[2]) / 2 + (Vector3)targetingOffset;
+        }
+    }
 
     RectTransform rectTransform;
     public void Update()

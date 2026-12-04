@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public enum CombatPhase { PlayerTurn, EnemyTurn, Won, Lost }
 
@@ -26,6 +27,9 @@ public class CombatState
 
     public event Action<CombatCard> onCardAddedToHand;
 
+    public IEnumerable<Combatant> Combatants => enemies.Prepend<Combatant>(player);
+    public IEnumerable<Power> AllPowers => Combatants.SelectMany(combatant => combatant.Powers);
+
     public void DrawCards(int amount)
     {
         for (int i = 0; i < amount; i++)
@@ -42,6 +46,7 @@ public class CombatState
             CombatCard card = drawPile[^1];
             drawPile.RemoveAt(drawPile.Count - 1);
             AddToHand(card);
+            EventBus<CardDrawn>.Publish(new CardDrawn(card));
         }
     }
 
