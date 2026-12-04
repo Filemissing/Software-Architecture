@@ -1,19 +1,26 @@
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-[CreateAssetMenu]
 public class MovementCard : Card
 {
-    public RoomManager targetRoom;
-    public GameObject exitOutline;
+    readonly RoomManager targetRoom;
+    readonly GameObject exitOutline;
+    readonly int exitNumber;
 
-    public override bool Play()
+    public MovementCard(RoomManager targetRoom, GameObject exitOutline, int exitNumber)
     {
-        int exitNumber = GameManager.instance.currentRoom.neighbours.IndexOf(targetRoom);
-        Vector2 center = GameManager.instance.currentRoom.neighbours[exitNumber].rect.center;
-        Vector3 target = new Vector3(center.x, 0, center.y);
-        GameManager.instance.player.Move(target);
+        this.targetRoom = targetRoom;
+        this.exitOutline = exitOutline;
+        this.exitNumber = exitNumber;
+    }
+
+    public override string Title => "Move";
+    public override string Description => "exit " + (exitNumber + 1);
+
+    public override bool Play(CombatState state, CardPlay play)
+    {
+        Vector2 center = targetRoom.rect.center;
+        GameManager.instance.player.Move(new Vector3(center.x, 0, center.y));
         return true;
     }
 
@@ -22,29 +29,10 @@ public class MovementCard : Card
         exitOutline.SetActive(true);
 
         // add border effect when in play area
-        if (isInPlayArea)
-        {
-            presenter.background.color = Color.yellow;
-        }
-        else
-        {
-            presenter.background.color = Color.white;
-        }
+        presenter.background.color = isInPlayArea ? Color.yellow : Color.white;
     }
     public override void OnEndDrag(PointerEventData eventData, CardPresenter presenter)
     {
-        base.OnEndDrag(eventData, presenter);
         exitOutline.SetActive(false);
-    }
-
-    public static MovementCard Create(RoomManager targetRoom, GameObject exitOutline)
-    {
-        MovementCard card = Instantiate(Cards.instance.movementCard);
-        card.targetRoom = targetRoom;
-        card.exitOutline = exitOutline;
-        card.title = "Move";
-        int exitNumber = GameManager.instance.currentRoom.neighbours.IndexOf(targetRoom);
-        card.description = "exit " + (exitNumber + 1);
-        return card;
     }
 }

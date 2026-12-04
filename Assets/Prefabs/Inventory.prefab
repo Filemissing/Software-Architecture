@@ -44,4 +44,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0066c5baa8d6dc548983e67771a30f69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  deck: []
+  startingDeck:
+  - Strike
+  - Strike
+  - Strike
+  - Strike
+  - Strike
+  - Defend
+  - Defend
+  - Defend
+  - Defend
+  - Defend

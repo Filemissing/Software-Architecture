@@ -8,7 +8,7 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 {
     static float ACTIVATION_HEIGHT_PERCENTAGE = .3f;
 
-    public Card card;
+    [System.NonSerialized] public Card card; // plain class, set by Create
 
     [Header("References")]
     public Image background;
@@ -19,6 +19,8 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public TMP_Text title;
     public TMP_Text description;
+    [Tooltip("Optional, only shown for combat cards")]
+    public TMP_Text cost;
 
     private void Start()
     {
@@ -27,23 +29,33 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     void UpdateVisuals()
     {
-        if(card.background) background.sprite = card.background;
-        if(card.descriptionBackground) descriptionBackground.sprite = card.descriptionBackground;
-        if(card.titleBackground) titleBackground.sprite = card.titleBackground;
-        if(card.art) art.sprite = card.art;
+        // frames come from the prefab, art is found by the card's naming convention (keeps the prefab's art if there is none)
+        Sprite cardArt = Resources.Load<Sprite>(card.ArtPath);
+        if (cardArt != null) art.sprite = cardArt;
 
-        title.text = card.title;
-        description.text = card.description;
+        title.text = card.Title;
+        description.text = card.Description;
+
+        if (cost != null)
+        {
+            cost.gameObject.SetActive(card is CombatCard);
+            if (card is CombatCard combatCard) cost.text = combatCard.Cost.ToString();
+        }
     }
 
     // dragging logic
     bool isDragging = false;
     Transform oldParent;
+    // the UI input module sends separate drag events per mouse button, so only the left button may drag a card
+    bool IsDragButton(PointerEventData eventData) => eventData.button == PointerEventData.InputButton.Left;
+
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (!IsDragButton(eventData) || isDragging) return;
+
         isDragging = true;
         oldParent = transform.parent;
-        transform.parent = transform.parent = transform.root;
+        transform.SetParent(transform.root, true); // stay where it is on screen while dragging
 
         Cardbar.instance.RemoveCard(this);
 
@@ -56,7 +68,7 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     }
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging) return;
+        if (!IsDragButton(eventData) || !isDragging) return;
         
         card.OnDrag(eventData, this, eventData.position.y / Screen.height >= ACTIVATION_HEIGHT_PERCENTAGE);
 
@@ -64,21 +76,36 @@ public class CardPresenter : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     }
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!isDragging) return;
+        if (!IsDragButton(eventData) || !isDragging) return;
+
+        isDragging = false;
 
         card.OnEndDrag(eventData, this);
 
         if (eventData.position.y >= Screen.height * ACTIVATION_HEIGHT_PERCENTAGE)
         {
-            if (card.Play())
+            // outside of combat (exploration) there is no CombatManager: state is null and there is no target
+            CombatManager combat = CombatManager.instance;
+            CombatState state = combat != null ? combat.State : null;
+            CardPlay play = new CardPlay(card, combat != null ? combat.FindTarget(eventData.position) : null);
+
+            if (card.Play(state, play))
             {
+                if (combat != null) combat.AfterCardPlayed(play); // removes killed enemies, checks for win/loss
+
                 Destroy(gameObject);
                 return;
             }
         }
 
-        transform.parent = oldParent;
+        transform.SetParent(oldParent, true);
         Cardbar.instance.AddCard(this);
+    }
+
+    private void OnDestroy()
+    {
+        // a card can be played or cleared while its rotate tween from OnBeginDrag is still running
+        transform.DOKill();
     }
     public void OnPointerEnter(PointerEventData eventData)
     {

@@ -1,11 +1,20 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-[CreateAssetMenu]
 public class InvestigateCard : Card
 {
-    [SerializeField] LayerMask layerMask;
-    public override bool Play()
+    readonly LayerMask layerMask;
+
+    /// <param name="layerMask"> The layers investigatable objects (decorations) are on. </param>
+    public InvestigateCard(LayerMask layerMask)
+    {
+        this.layerMask = layerMask;
+    }
+
+    public override string Title => "Investigate";
+    public override string Description => "Search a crate for treasure";
+
+    public override bool Play(CombatState state, CardPlay play)
     {
         if (Physics.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition), out RaycastHit hit, Mathf.Infinity, layerMask))
         {

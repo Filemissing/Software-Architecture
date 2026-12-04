@@ -51,7 +51,7 @@ public class RoomManager : MonoBehaviour
             Cardbar.instance.Clear();
             for (int i = 0; i < doors.Count; i++)
             {
-                MovementCard cardInstance = MovementCard.Create(neighbours[i], doors[i].transform.GetChild(0).gameObject);
+                MovementCard cardInstance = new MovementCard(neighbours[i], doors[i].transform.GetChild(0).gameObject, i);
                 CardPresenter card = CardPresenter.Create(cardInstance);
                 Cardbar.instance.AddCard(card);
             }
@@ -61,7 +61,7 @@ public class RoomManager : MonoBehaviour
                 int investigateCardCount = Random.Range(1, decorations.Count);
                 for (int i = 0; i < investigateCardCount; i++)
                 {
-                    CardPresenter card = CardPresenter.Create(Cards.instance.investigateCard);
+                    CardPresenter card = CardPresenter.Create(new InvestigateCard(Cards.instance.investigateMask));
                     Cardbar.instance.AddCard(card);
                 }
             }

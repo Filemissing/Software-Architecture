@@ -61,5 +61,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   baseCardPrefab: {fileID: 5822059066744517022, guid: 68d103c17f0dc1349810d474a86630c8, type: 3}
-  movementCard: {fileID: 11400000, guid: 4786111991866b04ebd45e875af594be, type: 2}
-  investigateCard: {fileID: 11400000, guid: f2b104c1a811e3c4f9080ad75245d97c, type: 2}
+  investigateMask:
+    serializedVersion: 2
+    m_Bits: 8

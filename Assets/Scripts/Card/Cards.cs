@@ -20,7 +20,7 @@ public class Cards : MonoBehaviour
     [Header("Prefabs")]
     public CardPresenter baseCardPrefab;
 
-    [Header("ScriptableObjects")]
-    public MovementCard movementCard;
-    public InvestigateCard investigateCard;
+    [Header("Exploration")]
+    [Tooltip("Layers the Investigate card can target (decorations)")]
+    public LayerMask investigateMask;
 }
